@@ -1,11 +1,10 @@
-import { screen } from '@testing-library/react';
-import { renderWithProviders } from '@test/render-with-providers';
+import { render, screen } from '@testing-library/react';
 import { App } from './App';
 
 describe('App', () => {
-  it('renders the application shell', () => {
-    renderWithProviders(<App />);
+  it('mounts application providers and renders the initial route', () => {
+    render(<App />);
 
-    expect(screen.getByRole('main')).toHaveTextContent('FutAtlas');
+    expect(screen.getByRole('heading', { name: 'FutAtlas' })).toBeInTheDocument();
   });
 });
