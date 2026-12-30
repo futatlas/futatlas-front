@@ -5,6 +5,7 @@ import { RegisterPage } from '@features/auth/pages/register-page';
 import { ProtectedRoute } from '@features/auth/protected-route';
 import { Button } from '@shared/ui/button';
 import { EmptyState } from '@shared/ui/empty-state';
+import { ThemeToggle } from '@/shared/ui/theme-toggle';
 
 function HomePlaceholderPage() {
   return (
@@ -20,6 +21,7 @@ function HomePlaceholderPage() {
         <Button asChild variant="secondary">
           <Link to="/register">Create account</Link>
         </Button>
+        <ThemeToggle />
       </div>
     </main>
   );

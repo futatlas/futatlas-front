@@ -47,7 +47,7 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText('Email'), 'COACH@FUTATLAS.DEV');
     await user.type(screen.getByLabelText('Password'), 'strong-password-123');
     await user.click(screen.getByRole('combobox', { name: 'Preferred language' }));
-    await user.click(screen.getByRole('option', { name: 'Português (Brasil)' }));
+    await user.click(screen.getByRole('option', { name: 'Português' }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     await waitFor(() => {

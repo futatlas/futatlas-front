@@ -1,15 +1,16 @@
+import { faker } from '@faker-js/faker';
 import type { AuthTokensResponse, UserProfile } from '@futatlas/libs/contracts';
 
 export function makeUserProfile(overrides: Partial<UserProfile> = {}): UserProfile {
   return {
-    id: '550e8400-e29b-41d4-a716-446655440000',
-    email: 'user@futatlas.dev',
-    displayName: 'FutAtlas User',
+    id: faker.string.uuid(),
+    email: faker.internet.email().toLowerCase(),
+    displayName: faker.person.fullName(),
     avatarUrl: null,
     role: 'USER',
     preferredLocale: 'en',
     isActive: true,
-    createdAt: '2026-12-17T15:00:00.000Z',
+    createdAt: faker.date.recent().toISOString(),
     ...overrides,
   };
 }
@@ -18,7 +19,7 @@ export function makeAuthTokensResponse(
   overrides: Partial<AuthTokensResponse> = {},
 ): AuthTokensResponse {
   return {
-    accessToken: 'eyJhbGciOiJIUzI1NiJ9.payload.sig',
+    accessToken: `eyJhbGciOiJIUzI1NiJ9.${faker.string.alphanumeric(24)}.sig`,
     expiresInSeconds: 900,
     user: makeUserProfile(),
     ...overrides,

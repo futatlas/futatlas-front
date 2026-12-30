@@ -13,7 +13,8 @@ import { OAuthButtons } from '../components/oauth-buttons';
 
 const LOCALE_OPTIONS = [
   { value: 'en', label: 'English' },
-  { value: 'pt-BR', label: 'Português (Brasil)' },
+  { value: 'pt-BR', label: 'Português' },
+  { value: 'es', label: 'Español' },
 ] as const;
 
 export function RegisterPage() {

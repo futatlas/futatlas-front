@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { ThemeToggle } from '@shared/ui/theme-toggle';
 
 export interface AuthLayoutProps {
   readonly title: string;
@@ -10,7 +11,11 @@ export interface AuthLayoutProps {
 
 export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
+    <main className="relative flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
+
       <section className="w-full max-w-md rounded-xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8">
         <header className="mb-6 text-center">
           <Link
