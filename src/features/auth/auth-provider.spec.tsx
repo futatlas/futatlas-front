@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { API_BASE_URL } from '@app/api';
@@ -7,6 +7,10 @@ import { renderWithProviders } from '@test/render-with-providers';
 import { useAuth } from './auth-context';
 import { AuthProvider } from './auth-provider';
 import { getAccessToken, notifyUnauthorized, resetAuthSessionStore } from './auth-session-store';
+
+act(() => {
+  notifyUnauthorized();
+});
 
 function AuthProbe() {
   const { status, user, isAuthenticated, login, logout } = useAuth();
