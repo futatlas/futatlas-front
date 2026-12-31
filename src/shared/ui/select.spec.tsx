@@ -49,4 +49,10 @@ describe('Select', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Calendar type is required');
     expect(screen.queryByText('Optional note')).not.toBeInTheDocument();
   });
+
+  it('supports accessible naming via ariaLabel when no visible label is rendered', () => {
+    render(<Select ariaLabel="Active universe" options={KIND_OPTIONS} value="FANTASY" />);
+
+    expect(screen.getByRole('combobox', { name: 'Active universe' })).toHaveTextContent('Fantasy');
+  });
 });

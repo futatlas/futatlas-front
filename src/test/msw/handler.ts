@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '@/app/api';
 import { http, HttpResponse } from 'msw';
+import { makePaginatedUniverses } from '../fixtures/universe.fixture';
 
 export const defaultHandlers = [
   http.post(`${API_BASE_URL}/auth/refresh`, () =>
@@ -8,4 +9,5 @@ export const defaultHandlers = [
       { status: 401 },
     ),
   ),
+  http.get(`${API_BASE_URL}/universes`, () => HttpResponse.json(makePaginatedUniverses([]))),
 ];

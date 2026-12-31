@@ -12,6 +12,7 @@ export interface SelectOption {
 export interface SelectProps {
   readonly id?: string;
   readonly label?: string;
+  readonly ariaLabel?: string;
   readonly placeholder?: string;
   readonly value?: string;
   readonly defaultValue?: string;
@@ -26,6 +27,7 @@ export interface SelectProps {
 export function Select({
   id,
   label,
+  ariaLabel,
   placeholder = 'Select an option',
   value,
   defaultValue,
@@ -57,6 +59,7 @@ export function Select({
       >
         <SelectPrimitive.Trigger
           id={triggerId}
+          aria-label={ariaLabel}
           aria-invalid={error ? true : undefined}
           aria-describedby={hasFeedback ? feedbackId : undefined}
           className={cn(
