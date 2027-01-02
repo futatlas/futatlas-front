@@ -1,6 +1,7 @@
 import { useAuth } from '@features/auth/auth-context';
 import { useActiveUniverse } from '@features/universe/active-universe-context';
 import {
+  canCreateUniverse,
   UNIVERSE_KIND_LABELS,
   UNIVERSE_STATUS_BADGE_VARIANT,
   UNIVERSE_STATUS_LABELS,
@@ -19,7 +20,7 @@ import {
 import { Select } from '@shared/ui/select';
 import { Skeleton } from '@shared/ui/skeleton';
 import { ThemeToggle } from '@shared/ui/theme-toggle';
-import { ChevronDown, Compass, Globe, LogOut, Menu, User, X } from 'lucide-react';
+import { ChevronDown, Compass, FolderKanban, Globe, LogOut, Menu, User, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 
@@ -178,6 +179,12 @@ export function WikiLayout({ children }: WikiLayoutProps) {
               <Globe className="h-4 w-4" aria-hidden="true" />
               <span>Universes</span>
             </NavLink>
+            {canCreateUniverse(user) ? (
+              <NavLink to="/my-universes" onClick={closeMobileNav} className={navLinkClassName}>
+                <FolderKanban className="h-4 w-4" aria-hidden="true" />
+                <span>My universes</span>
+              </NavLink>
+            ) : null}
           </nav>
 
           {activeUniverse ? (

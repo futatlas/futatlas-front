@@ -1,4 +1,3 @@
-import type { BadgeProps } from '@shared/ui/badge';
 import type {
   CalendarType,
   UniverseKind,
@@ -6,6 +5,9 @@ import type {
   UniverseStatus,
   UserProfile,
 } from '@futatlas/libs/contracts';
+import { Archive, CheckCircle2, type LucideIcon, RotateCcw, Undo2 } from 'lucide-react';
+import { CURRENT_YEAR } from '@shared/lib/date';
+import type { BadgeProps } from '@shared/ui/badge';
 
 export const UNIVERSE_KIND_LABELS: Record<UniverseKind, string> = {
   FANTASY: 'Fantasy',
@@ -28,16 +30,45 @@ export const UNIVERSE_STATUS_BADGE_VARIANT: Record<
   ARCHIVED: 'neutral',
 };
 
-export const CALENDAR_TYPE_LABELS: Record<CalendarType, string> = {
-  SPLIT_YEAR: 'Split year (e.g. 2026/27)',
-  CALENDAR_YEAR: 'Calendar year (e.g. 2026)',
-};
+export function getCalendarTypeLabels(
+  referenceYear: number = CURRENT_YEAR,
+): Record<CalendarType, string> {
+  const nextYearShort = String((referenceYear + 1) % 100).padStart(2, '0');
+
+  return {
+    SPLIT_YEAR: `Split year (e.g. ${referenceYear}/${nextYearShort})`,
+    CALENDAR_YEAR: `Calendar year (e.g. ${referenceYear})`,
+  };
+}
+
+export const CALENDAR_TYPE_LABELS: Record<CalendarType, string> = getCalendarTypeLabels();
 
 export const ALLOWED_STATUS_TRANSITIONS: Record<UniverseStatus, readonly UniverseStatus[]> = {
   DRAFT: ['PUBLISHED'],
   PUBLISHED: ['DRAFT', 'ARCHIVED'],
   ARCHIVED: ['DRAFT'],
 };
+
+export interface StatusTransitionMeta {
+  readonly label: string;
+  readonly icon: LucideIcon;
+}
+
+export function getStatusTransitionMeta(
+  currentStatus: UniverseStatus,
+  targetStatus: UniverseStatus,
+): StatusTransitionMeta {
+  if (targetStatus === 'PUBLISHED') {
+    return { label: 'Publish', icon: CheckCircle2 };
+  }
+  if (targetStatus === 'ARCHIVED') {
+    return { label: 'Archive', icon: Archive };
+  }
+  if (currentStatus === 'ARCHIVED') {
+    return { label: 'Restore to draft', icon: RotateCcw };
+  }
+  return { label: 'Move to draft', icon: Undo2 };
+}
 
 export function canCreateUniverse(user: UserProfile | null): boolean {
   return user !== null && (user.role === 'ADMIN' || user.role === 'EDITOR');
@@ -54,17 +85,4 @@ export function canManageUniverse(
     return true;
   }
   return user.role === 'EDITOR' && universe.ownerId === user.id;
-}
-
-export function getStatusTransitionLabel(
-  currentStatus: UniverseStatus,
-  targetStatus: UniverseStatus,
-): string {
-  if (targetStatus === 'PUBLISHED') {
-    return 'Publish';
-  }
-  if (targetStatus === 'ARCHIVED') {
-    return 'Archive';
-  }
-  return currentStatus === 'ARCHIVED' ? 'Restore to draft' : 'Move to draft';
 }

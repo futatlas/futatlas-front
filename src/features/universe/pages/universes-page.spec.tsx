@@ -205,4 +205,29 @@ describe('UniversesPage', () => {
 
     expect(screen.getByRole('dialog', { name: 'Delete universe' })).toBeInTheDocument();
   });
+
+  it('filters to only owned universes in the My universes scope', async () => {
+    const editor = makeUserProfile({ id: 'editor-1', role: 'EDITOR' });
+    const ownedWorld = makeUniverse({ name: 'My Draft World', ownerId: editor.id });
+    const otherWorld = makeUniverse({ name: 'Someone Else World', ownerId: 'other-editor' });
+
+    mswServer.use(
+      http.get(`${API_BASE_URL}/universes`, () =>
+        HttpResponse.json(makePaginatedUniverses([ownedWorld, otherWorld])),
+      ),
+    );
+
+    renderWithProviders(
+      <AuthProvider initialUser={editor}>
+        <ActiveUniverseProvider>
+          <UniversesPage scope="mine" />
+        </ActiveUniverseProvider>
+      </AuthProvider>,
+      { initialEntries: ['/my-universes'] },
+    );
+
+    expect(screen.getByRole('heading', { name: 'My universes' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'My Draft World' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Someone Else World' })).not.toBeInTheDocument();
+  });
 });

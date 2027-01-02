@@ -53,6 +53,7 @@ export function AppRouter() {
         <Route path="/" element={<UniversesPage />} />
         <Route path="/universes/:idOrSlug" element={<UniverseDetailPage />} />
         <Route element={<ProtectedRoute allowedRoles={['EDITOR', 'ADMIN']} />}>
+          <Route path="/my-universes" element={<UniversesPage scope="mine" />} />
           <Route path="/studio" element={<StudioPlaceholderPage />} />
         </Route>
       </Route>

@@ -26,6 +26,7 @@ import {
 } from '@shared/ui/dropdown-menu';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Input } from '@shared/ui/input';
+import { Pagination } from '@shared/ui/pagination';
 import { Select } from '@shared/ui/select';
 import { Skeleton } from '@shared/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shared/ui/table';
@@ -36,7 +37,7 @@ import {
   ALLOWED_STATUS_TRANSITIONS,
   canCreateUniverse,
   canManageUniverse,
-  getStatusTransitionLabel,
+  getStatusTransitionMeta,
   UNIVERSE_KIND_LABELS,
   UNIVERSE_STATUS_BADGE_VARIANT,
   UNIVERSE_STATUS_LABELS,
@@ -70,14 +71,23 @@ const VISIBILITY_FILTER_OPTIONS = [
 ] as const;
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4] as const;
+const MY_UNIVERSES_FETCH_PAGE_SIZE = 100;
 
-export function UniversesPage() {
+export interface UniversesPageProps {
+  readonly scope?: 'all' | 'mine';
+}
+
+export function UniversesPage({ scope = 'all' }: UniversesPageProps) {
   const { user } = useAuth();
   const { activeUniverseId, setActiveUniverseId } = useActiveUniverse();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const isMineScope = scope === 'mine';
   const filters = parseUniverseSearchParams(searchParams);
-  const query = toListUniversesQuery(filters);
+  const baseQuery = toListUniversesQuery(filters);
+  const requestQuery = isMineScope
+    ? { ...baseQuery, page: 1, pageSize: MY_UNIVERSES_FETCH_PAGE_SIZE }
+    : baseQuery;
   const filtersActive = hasActiveUniverseFilters(filters);
 
   const [searchInput, setSearchInput] = useState(filters.search ?? '');
@@ -86,12 +96,32 @@ export function UniversesPage() {
   const [deletingUniverse, setDeletingUniverse] = useState<UniverseResponse | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const { data, isPending, isError, error, refetch } = useUniversesQuery(query);
+  const { data, isPending, isError, error, refetch } = useUniversesQuery(requestQuery);
   const changeStatusMutation = useChangeUniverseStatusMutation();
 
   const canCreate = canCreateUniverse(user);
-  const universes = data?.data ?? [];
-  const meta = data?.meta;
+  const rawUniverses = data?.data ?? [];
+
+  let universes = rawUniverses;
+  let meta = data?.meta;
+
+  if (isMineScope) {
+    const ownedUniverses = user
+      ? rawUniverses.filter((universe) => universe.ownerId === user.id)
+      : [];
+    const totalItems = ownedUniverses.length;
+    const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / filters.pageSize);
+    const safePage = totalPages > 0 ? Math.min(filters.page, totalPages) : 1;
+    const startIndex = (safePage - 1) * filters.pageSize;
+
+    universes = ownedUniverses.slice(startIndex, startIndex + filters.pageSize);
+    meta = {
+      page: safePage,
+      pageSize: filters.pageSize,
+      totalItems,
+      totalPages,
+    };
+  }
 
   const updateUrlParams = (updates: Parameters<typeof buildUniverseSearchParams>[1]) => {
     setSearchParams(buildUniverseSearchParams(searchParams, updates));
@@ -135,9 +165,13 @@ export function UniversesPage() {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-fg-primary">Universes</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-fg-primary">
+            {isMineScope ? 'My universes' : 'Universes'}
+          </h1>
           <p className="mt-1 text-sm text-fg-muted">
-            Browse public football worlds or manage your own confederations and league pyramids.
+            {isMineScope
+              ? 'Manage the drafts, published worlds, and archives you own.'
+              : 'Browse public football worlds or manage your own confederations and league pyramids.'}
           </p>
         </div>
 
@@ -256,7 +290,13 @@ export function UniversesPage() {
       ) : universes.length === 0 ? (
         <EmptyState
           icon={<Globe className="h-5 w-5" aria-hidden="true" />}
-          title={filtersActive ? 'No matching universes' : 'No universes yet'}
+          title={
+            filtersActive
+              ? 'No matching universes'
+              : isMineScope
+                ? 'You have no universes yet'
+                : 'No universes yet'
+          }
           description={
             filtersActive
               ? 'Try adjusting or clearing your search and filter criteria.'
@@ -368,17 +408,25 @@ export function UniversesPage() {
                                 <span>Edit</span>
                               </DropdownMenuItem>
 
-                              {transitions.map((nextStatus) => (
-                                <DropdownMenuItem
-                                  key={nextStatus}
-                                  disabled={changeStatusMutation.isPending}
-                                  onSelect={() => void handleTransitionStatus(universe, nextStatus)}
-                                >
-                                  <span>
-                                    {getStatusTransitionLabel(universe.status, nextStatus)}
-                                  </span>
-                                </DropdownMenuItem>
-                              ))}
+                              {transitions.map((nextStatus) => {
+                                const { label, icon: TransitionIcon } = getStatusTransitionMeta(
+                                  universe.status,
+                                  nextStatus,
+                                );
+
+                                return (
+                                  <DropdownMenuItem
+                                    key={nextStatus}
+                                    disabled={changeStatusMutation.isPending}
+                                    onSelect={() =>
+                                      void handleTransitionStatus(universe, nextStatus)
+                                    }
+                                  >
+                                    <TransitionIcon className="h-4 w-4" aria-hidden="true" />
+                                    <span>{label}</span>
+                                  </DropdownMenuItem>
+                                );
+                              })}
 
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
@@ -399,35 +447,14 @@ export function UniversesPage() {
             </TableBody>
           </Table>
 
-          {meta && meta.totalPages > 1 ? (
-            <nav
-              aria-label="Pagination"
-              className="flex items-center justify-between border-t border-border-subtle pt-4 text-sm text-fg-secondary"
-            >
-              <span>
-                Page <strong className="text-fg-primary">{meta.page}</strong> of{' '}
-                <strong className="text-fg-primary">{meta.totalPages}</strong> ({meta.totalItems}{' '}
-                universes)
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={meta.page <= 1}
-                  onClick={() => updateUrlParams({ page: meta.page - 1 })}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={meta.page >= meta.totalPages}
-                  onClick={() => updateUrlParams({ page: meta.page + 1 })}
-                >
-                  Next
-                </Button>
-              </div>
-            </nav>
+          {meta ? (
+            <Pagination
+              page={meta.page}
+              totalPages={meta.totalPages}
+              totalItems={meta.totalItems}
+              itemLabel="universes"
+              onPageChange={(nextPage) => updateUrlParams({ page: nextPage })}
+            />
           ) : null}
         </>
       )}

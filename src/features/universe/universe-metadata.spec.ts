@@ -4,7 +4,8 @@ import {
   CALENDAR_TYPE_LABELS,
   canCreateUniverse,
   canManageUniverse,
-  getStatusTransitionLabel,
+  getCalendarTypeLabels,
+  getStatusTransitionMeta,
   UNIVERSE_KIND_LABELS,
   UNIVERSE_STATUS_BADGE_VARIANT,
   UNIVERSE_STATUS_LABELS,
@@ -44,10 +45,21 @@ describe('universe-metadata', () => {
     expect(canManageUniverse(admin, universe)).toBe(true);
   });
 
-  it('returns readable action labels for each valid status transition', () => {
-    expect(getStatusTransitionLabel('DRAFT', 'PUBLISHED')).toBe('Publish');
-    expect(getStatusTransitionLabel('PUBLISHED', 'ARCHIVED')).toBe('Archive');
-    expect(getStatusTransitionLabel('PUBLISHED', 'DRAFT')).toBe('Move to draft');
-    expect(getStatusTransitionLabel('ARCHIVED', 'DRAFT')).toBe('Restore to draft');
+  it('formats calendar examples dynamically for any reference year', () => {
+    expect(getCalendarTypeLabels(2027)).toEqual({
+      SPLIT_YEAR: 'Split year (e.g. 2027/28)',
+      CALENDAR_YEAR: 'Calendar year (e.g. 2027)',
+    });
+    expect(getCalendarTypeLabels(2099).SPLIT_YEAR).toBe('Split year (e.g. 2099/00)');
+  });
+
+  it('returns readable labels and icons for each valid status transition', () => {
+    expect(getStatusTransitionMeta('DRAFT', 'PUBLISHED').label).toBe('Publish');
+    expect(getStatusTransitionMeta('PUBLISHED', 'ARCHIVED').label).toBe('Archive');
+    expect(getStatusTransitionMeta('PUBLISHED', 'DRAFT').label).toBe('Move to draft');
+    expect(getStatusTransitionMeta('ARCHIVED', 'DRAFT').label).toBe('Restore to draft');
+
+    expect(getStatusTransitionMeta('DRAFT', 'PUBLISHED').icon).toBeDefined();
+    expect(getStatusTransitionMeta('PUBLISHED', 'ARCHIVED').icon).toBeDefined();
   });
 });

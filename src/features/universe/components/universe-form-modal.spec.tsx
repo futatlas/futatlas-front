@@ -7,6 +7,7 @@ import { makeUniverse } from '@test/fixtures/universe.fixture';
 import { mswServer } from '@test/msw/server';
 import { renderWithProviders } from '@test/render-with-providers';
 import { UniverseFormModal } from './universe-form-modal';
+import { CALENDAR_TYPE_LABELS } from '../universe-metadata';
 
 describe('UniverseFormModal', () => {
   it('validates inputs and creates a new universe sending normalized payload', async () => {
@@ -47,7 +48,7 @@ describe('UniverseFormModal', () => {
     await user.type(yearInput, '2028');
 
     await user.click(screen.getByRole('combobox', { name: 'Default calendar type' }));
-    await user.click(screen.getByRole('option', { name: 'Calendar year (e.g. 2026)' }));
+    await user.click(screen.getByRole('option', { name: CALENDAR_TYPE_LABELS.CALENDAR_YEAR }));
     await user.click(screen.getByLabelText(/Public read access/i));
 
     await user.click(screen.getByRole('button', { name: 'Create universe' }));

@@ -10,6 +10,7 @@ import { Modal } from '@shared/ui/modal';
 import { Select } from '@shared/ui/select';
 import { CALENDAR_TYPE_LABELS, UNIVERSE_KIND_LABELS } from '../universe-metadata';
 import { useCreateUniverseMutation, useUpdateUniverseMutation } from '../universe-queries';
+import { CURRENT_YEAR } from '@/shared/lib/date';
 
 const KIND_OPTIONS = [
   { value: 'FANTASY', label: UNIVERSE_KIND_LABELS.FANTASY },
@@ -34,7 +35,7 @@ function getFormDefaults(universe?: UniverseResponse | null) {
     name: universe?.name ?? '',
     description: universe?.description ?? '',
     kind: universe?.kind ?? ('FANTASY' as const),
-    baseStartYear: universe?.baseStartYear ?? 2026,
+    baseStartYear: universe?.baseStartYear ?? CURRENT_YEAR,
     defaultCalendarType: universe?.defaultCalendarType ?? ('SPLIT_YEAR' as const),
     isPublicRead: universe?.isPublicRead ?? true,
   };

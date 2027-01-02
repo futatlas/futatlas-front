@@ -26,7 +26,7 @@ import {
   ALLOWED_STATUS_TRANSITIONS,
   CALENDAR_TYPE_LABELS,
   canManageUniverse,
-  getStatusTransitionLabel,
+  getStatusTransitionMeta,
   UNIVERSE_KIND_LABELS,
   UNIVERSE_STATUS_BADGE_VARIANT,
   UNIVERSE_STATUS_LABELS,
@@ -161,17 +161,25 @@ export function UniverseDetailPage() {
                 <span>Edit</span>
               </Button>
 
-              {transitions.map((nextStatus) => (
-                <Button
-                  key={nextStatus}
-                  variant={nextStatus === 'PUBLISHED' ? 'primary' : 'secondary'}
-                  size="sm"
-                  isLoading={changeStatusMutation.isPending}
-                  onClick={() => void handleTransitionStatus(nextStatus)}
-                >
-                  {getStatusTransitionLabel(universe.status, nextStatus)}
-                </Button>
-              ))}
+              {transitions.map((nextStatus) => {
+                const { label, icon: TransitionIcon } = getStatusTransitionMeta(
+                  universe.status,
+                  nextStatus,
+                );
+
+                return (
+                  <Button
+                    key={nextStatus}
+                    variant={nextStatus === 'PUBLISHED' ? 'primary' : 'secondary'}
+                    size="sm"
+                    isLoading={changeStatusMutation.isPending}
+                    onClick={() => void handleTransitionStatus(nextStatus)}
+                  >
+                    <TransitionIcon className="h-4 w-4" aria-hidden="true" />
+                    <span>{label}</span>
+                  </Button>
+                );
+              })}
 
               <Button variant="danger" size="sm" onClick={() => setIsDeleteModalOpen(true)}>
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
