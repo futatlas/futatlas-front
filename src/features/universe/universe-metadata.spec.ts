@@ -4,6 +4,7 @@ import {
   CALENDAR_TYPE_LABELS,
   canCreateUniverse,
   canManageUniverse,
+  getStatusTransitionLabel,
   UNIVERSE_KIND_LABELS,
   UNIVERSE_STATUS_BADGE_VARIANT,
   UNIVERSE_STATUS_LABELS,
@@ -41,5 +42,12 @@ describe('universe-metadata', () => {
     expect(canManageUniverse(otherEditor, universe)).toBe(false);
     expect(canManageUniverse(ownerEditor, universe)).toBe(true);
     expect(canManageUniverse(admin, universe)).toBe(true);
+  });
+
+  it('returns readable action labels for each valid status transition', () => {
+    expect(getStatusTransitionLabel('DRAFT', 'PUBLISHED')).toBe('Publish');
+    expect(getStatusTransitionLabel('PUBLISHED', 'ARCHIVED')).toBe('Archive');
+    expect(getStatusTransitionLabel('PUBLISHED', 'DRAFT')).toBe('Move to draft');
+    expect(getStatusTransitionLabel('ARCHIVED', 'DRAFT')).toBe('Restore to draft');
   });
 });

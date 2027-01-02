@@ -55,3 +55,16 @@ export function canManageUniverse(
   }
   return user.role === 'EDITOR' && universe.ownerId === user.id;
 }
+
+export function getStatusTransitionLabel(
+  currentStatus: UniverseStatus,
+  targetStatus: UniverseStatus,
+): string {
+  if (targetStatus === 'PUBLISHED') {
+    return 'Publish';
+  }
+  if (targetStatus === 'ARCHIVED') {
+    return 'Archive';
+  }
+  return currentStatus === 'ARCHIVED' ? 'Restore to draft' : 'Move to draft';
+}
